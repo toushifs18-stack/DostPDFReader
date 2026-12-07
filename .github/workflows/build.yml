@@ -1,4 +1,5 @@
 
+
 name: Build Dost PDF Reader APK
 
 on:
@@ -25,11 +26,40 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            git zip unzip \
+            git zip unzip curl \
             build-essential \
             libffi-dev libssl-dev \
             zlib1g-dev \
             libncurses5-dev libncursesw5-dev
+
+      - name: Install stable Android SDK
+        run: |
+          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
+
+          mkdir -p "$SDK_DIR/cmdline-tools"
+
+          curl -fsSL \
+            https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip \
+            -o /tmp/android-tools.zip
+
+          unzip -q /tmp/android-tools.zip -d "$SDK_DIR/cmdline-tools"
+
+          mv "$SDK_DIR/cmdline-tools/cmdline-tools" \
+             "$SDK_DIR/cmdline-tools/latest"
+
+          mkdir -p "$SDK_DIR/tools/bin"
+
+          ln -sf "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" \
+                 "$SDK_DIR/tools/bin/sdkmanager"
+
+          yes | "$SDK_DIR/tools/bin/sdkmanager" \
+            --sdk_root="$SDK_DIR" --licenses
+
+          yes | "$SDK_DIR/tools/bin/sdkmanager" \
+            --sdk_root="$SDK_DIR" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Install Buildozer
         run: |
