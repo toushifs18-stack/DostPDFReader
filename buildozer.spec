@@ -19,6 +19,7 @@ android.permissions = READ_EXTERNAL_STORAGE
 android.api = 35
 android.minapi = 23
 android.archs = arm64-v8a
+android.skip_update = True
 
 android.accept_sdk_license = True
 
